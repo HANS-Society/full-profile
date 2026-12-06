@@ -1,0 +1,16 @@
+{
+  "key": "FP-2",
+  "kind": "build",
+  "title": "The badge wall",
+  "ubai": 26000,
+  "hours": 3,
+  "dependsOn": [],
+  "paths": [
+    "site/profile/badges.js",
+    "tests/unit/badges.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/badges.test.mjs"
+  ]
+}

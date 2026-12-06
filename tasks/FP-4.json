@@ -1,0 +1,19 @@
+{
+  "key": "FP-4",
+  "kind": "build",
+  "title": "The steps and the geometry",
+  "ubai": 26000,
+  "hours": 3,
+  "dependsOn": [],
+  "paths": [
+    "site/profile/flow.js",
+    "site/profile/flip.js",
+    "tests/unit/flow.test.mjs",
+    "tests/unit/flip.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/flow.test.mjs",
+    "tests/public/flip.test.mjs"
+  ]
+}

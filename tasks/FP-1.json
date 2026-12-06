@@ -1,0 +1,16 @@
+{
+  "key": "FP-1",
+  "kind": "build",
+  "title": "The record, the words and the markup",
+  "ubai": 52000,
+  "hours": 5,
+  "dependsOn": [],
+  "paths": [
+    "site/profile/words.js",
+    "tests/unit/words.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/words.test.mjs"
+  ]
+}

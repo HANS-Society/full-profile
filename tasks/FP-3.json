@@ -1,0 +1,16 @@
+{
+  "key": "FP-3",
+  "kind": "build",
+  "title": "The look and the motion",
+  "ubai": 65000,
+  "hours": 7,
+  "dependsOn": [],
+  "paths": [
+    "site/profile/profile.css",
+    "tests/unit/css.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/css.test.mjs"
+  ]
+}

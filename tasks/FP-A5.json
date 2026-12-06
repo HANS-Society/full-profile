@@ -1,0 +1,8 @@
+{
+  "key": "FP-A5",
+  "kind": "attack",
+  "title": "Attack the profile on the page",
+  "ubai": 12000,
+  "hours": 3,
+  "target": "FP-5"
+}

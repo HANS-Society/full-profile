@@ -1,0 +1,21 @@
+{
+  "key": "FP-5",
+  "kind": "build",
+  "title": "The profile on a page",
+  "ubai": 52000,
+  "hours": 6,
+  "dependsOn": [
+    "FP-1",
+    "FP-2",
+    "FP-3",
+    "FP-4"
+  ],
+  "paths": [
+    "site/profile/mount.js",
+    "tests/unit/mount.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/mount.test.mjs"
+  ]
+}

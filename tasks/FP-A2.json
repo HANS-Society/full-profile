@@ -1,0 +1,8 @@
+{
+  "key": "FP-A2",
+  "kind": "attack",
+  "title": "Attack the badge wall",
+  "ubai": 6000,
+  "hours": 2,
+  "target": "FP-2"
+}
