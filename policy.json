@@ -1,0 +1,153 @@
+{
+  "format": "hans-factory-policy/1",
+  "competition": "full-profile",
+  "hosts": [
+    "app.joinhans.io",
+    "docs.joinhans.io",
+    "github.com",
+    "hans-society.github.io",
+    "joinhans.io",
+    "nodejs.org",
+    "registry.npmjs.org",
+    "www.joinhans.io",
+    "www.w3.org"
+  ],
+  "packages": [],
+  "limits": {
+    "maxFileBytes": 100000,
+    "maxLockfileBytes": 2000000,
+    "maxChangedFiles": 100,
+    "maxCodeLineLength": 500,
+    "maxBlobChars": 200,
+    "testTimeoutMs": 60000,
+    "outputBytes": 1000000,
+    "coverageLines": 80,
+    "minEdgeTests": 3
+  },
+  "style": {
+    "finalNewline": true,
+    "trailingSpace": false,
+    "tabs": false,
+    "maxLineLength": 120
+  },
+  "steps": [],
+  "publicTests": {
+    "tests/public/badges.test.mjs": {
+      "tests": 8,
+      "sha256": "fc8d13d79664ed8163207b01f3aa540bac367ff18fba0711c80b46de1066a07c"
+    },
+    "tests/public/css.test.mjs": {
+      "tests": 14,
+      "sha256": "c34da07ffe66378dc925b3659d58f8d2fcc5276812b71968d50936e072ac1753"
+    },
+    "tests/public/flip.test.mjs": {
+      "tests": 7,
+      "sha256": "c102e4d448a5a53649cf1bcb45c6fb2ca3e2e231e85ba14421688dbcf343d34a"
+    },
+    "tests/public/flow.test.mjs": {
+      "tests": 8,
+      "sha256": "4770ac3b603bd01be0012ad53c491eb9dac5febee491c19089a14a3e5014f0e9"
+    },
+    "tests/public/mount.test.mjs": {
+      "tests": 17,
+      "sha256": "35c517f5f425c572750304c6f3650581185a9924cd7e55fa91cf77a5a56e87af"
+    },
+    "tests/public/words.test.mjs": {
+      "tests": 14,
+      "sha256": "6c646ff7ae1f1e23c95bfb0f6da124648fd63f6ffb7e87fcfdbe2cee02e40334"
+    }
+  },
+  "tasks": {
+    "FP-1": {
+      "kind": "build",
+      "paths": [
+        "site/profile/words.js",
+        "tests/unit/words.test.mjs"
+      ],
+      "packages": [],
+      "dependsOn": [],
+      "tests": [
+        "tests/public/words.test.mjs"
+      ]
+    },
+    "FP-2": {
+      "kind": "build",
+      "paths": [
+        "site/profile/badges.js",
+        "tests/unit/badges.test.mjs"
+      ],
+      "packages": [],
+      "dependsOn": [],
+      "tests": [
+        "tests/public/badges.test.mjs"
+      ]
+    },
+    "FP-3": {
+      "kind": "build",
+      "paths": [
+        "site/profile/profile.css",
+        "tests/unit/css.test.mjs"
+      ],
+      "packages": [],
+      "dependsOn": [],
+      "tests": [
+        "tests/public/css.test.mjs"
+      ]
+    },
+    "FP-4": {
+      "kind": "build",
+      "paths": [
+        "site/profile/flow.js",
+        "site/profile/flip.js",
+        "tests/unit/flow.test.mjs",
+        "tests/unit/flip.test.mjs"
+      ],
+      "packages": [],
+      "dependsOn": [],
+      "tests": [
+        "tests/public/flow.test.mjs",
+        "tests/public/flip.test.mjs"
+      ]
+    },
+    "FP-5": {
+      "kind": "build",
+      "paths": [
+        "site/profile/mount.js",
+        "tests/unit/mount.test.mjs"
+      ],
+      "packages": [],
+      "dependsOn": [
+        "FP-1",
+        "FP-2",
+        "FP-3",
+        "FP-4"
+      ],
+      "tests": [
+        "tests/public/mount.test.mjs"
+      ]
+    },
+    "FP-A1": {
+      "kind": "attack",
+      "target": "FP-1"
+    },
+    "FP-A2": {
+      "kind": "attack",
+      "target": "FP-2"
+    },
+    "FP-A3": {
+      "kind": "attack",
+      "target": "FP-3"
+    },
+    "FP-A4": {
+      "kind": "attack",
+      "target": "FP-4"
+    },
+    "FP-A5": {
+      "kind": "attack",
+      "target": "FP-5"
+    },
+    "FP-V1": {
+      "kind": "verify"
+    }
+  }
+}
