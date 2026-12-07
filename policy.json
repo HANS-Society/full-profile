@@ -255,6 +255,22 @@
     },
     "FP-V2": {
       "kind": "verify"
+    },
+    "FP-F8": {
+      "kind": "fix",
+      "target": "FP-3",
+      "finding": "FP-V2-2",
+      "paths": [
+        "site/profile/profile.css",
+        "tests/unit/css.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {
+        "tests/attack/FP-V2/FP-V2-2.test.mjs": {
+          "tests": null,
+          "sha256": "651ef9a75d0ae8a5379a2c1a546ea295355900818b15450abad7037b911668d1"
+        }
+      }
     }
   }
 }
