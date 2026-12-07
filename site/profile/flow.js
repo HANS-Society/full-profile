@@ -78,11 +78,17 @@ export function nextFlow(state, event) {
     after,
   });
   const same = () => result({ phase, name, data, seq });
+  // S1: seq grows by one for each load and never goes back; past the largest safe count no load can be named, so
+  // that open or retry is refused (S3's RangeError for seq) instead of returning a state no step could take again.
+  const grown = () => {
+    needValue(isCount(seq + 1), 'seq');
+    return seq + 1;
+  };
   const live = phase === 'opening' || phase === 'open';
   switch (event.type) {
     case 'open':
       if (phase !== 'closed') return same();
-      return result({ phase: 'opening', name: event.name, data: 'loading', seq: seq + 1 }, 'open', true,
+      return result({ phase: 'opening', name: event.name, data: 'loading', seq: grown() }, 'open', true,
         { type: 'grown', ms: event.motion ? GROW_MS : 0 });
     case 'grown':
       if (phase !== 'opening') return same();
@@ -94,7 +100,7 @@ export function nextFlow(state, event) {
     }
     case 'retry':
       if (!live || data !== 'failed') return same();
-      return result({ phase, name, data: 'loading', seq: seq + 1 }, 'loading', true);
+      return result({ phase, name, data: 'loading', seq: grown() }, 'loading', true);
     case 'close':
       if (!live) return same();
       return result({ phase: 'closing', name, data, seq }, 'close', false,

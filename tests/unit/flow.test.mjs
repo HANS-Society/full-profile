@@ -172,3 +172,25 @@ test('S6, S7: a new answer each time; the state and event are left as they were'
   }
   assert.notEqual(startFlow(), startFlow());
 });
+
+test('S1, S3, S5: at the largest safe seq an open or a retry is refused; every other step still works', () => {
+  const top = Number.MAX_SAFE_INTEGER;
+  const closed = { ...CLOSED, seq: top };
+  assert.throws(() => nextFlow(closed, { type: 'open', name: 'ada', motion: false }), RangeError);
+  assert.throws(() => nextFlow(state('open', 'failed', top), EVENTS.retry), RangeError);
+  assert.throws(() => nextFlow(state('opening', 'failed', top), EVENTS.retry), RangeError);
+  // the steps that ask for no load keep the same seq, at the top too
+  assert.deepEqual(nextFlow(state('open', 'loading', top), { type: 'answer', seq: top, ok: true }).state,
+    state('open', 'ready', top));
+  assert.deepEqual(nextFlow(state('open', 'ready', top), EVENTS.retry).state, state('open', 'ready', top));
+  assert.equal(nextFlow(state('open', 'ready', top), { type: 'close', motion: false }).state.phase, 'closing');
+  assert.deepEqual(nextFlow(state('closing', 'ready', top), EVENTS.shut).state, closed);
+  // one below the top: the last load there is, and its state goes on as any other
+  const last = nextFlow({ ...CLOSED, seq: top - 1 }, { type: 'open', name: 'ada', motion: false });
+  assert.deepEqual([last.state.seq, last.load.seq], [top, top]);
+  assert.equal(nextFlow(last.state, { type: 'close', motion: false }).state.phase, 'closing');
+  // a refused step leaves the state as it was
+  const before = structuredClone(closed);
+  assert.throws(() => nextFlow(closed, { type: 'open', name: 'ada', motion: true }), RangeError);
+  assert.deepEqual(closed, before);
+});
