@@ -148,6 +148,17 @@
     },
     "FP-V1": {
       "kind": "verify"
+    },
+    "FP-F1": {
+      "kind": "fix",
+      "target": "FP-3",
+      "finding": "FP-A3-1",
+      "paths": [
+        "site/profile/profile.css",
+        "tests/unit/css.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {}
     }
   }
 }
