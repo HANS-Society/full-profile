@@ -180,3 +180,42 @@ test('N12: destroy before any open, and destroy while it closes', () => {
   assert.equal(p.document.activeElement, p.rows.ada);
   assert.equal(p.document.body.style.getPropertyValue('overflow'), '');
 });
+
+test('N5, N12: a mount destroyed inside ask shows, locks, hears and loads nothing, and opens no more', async () => {
+  const { document, window, stage } = makeStage();
+  document.body.style.setProperty('overflow', 'auto');
+  const loads = [];
+  let asked = 0;
+  const handle = mountProfile({
+    member: (name) => byName.get(name),
+    ask: () => {
+      asked += 1;
+      handle.destroy();
+      return document.createElement('button');
+    },
+    load: (name) => {
+      loads.push(name);
+      return Promise.resolve(profileOf(name));
+    },
+    now: () => NOW,
+  }, { document, window });
+  handle.open({ name: 'ada' });
+  await settle();
+  stage.advance(2000);
+  await settle();
+  const left = () => ({
+    dialogs: stage.all(document.body, 'dialog').length,
+    listeners: stage.listenerCount(),
+    timers: stage.timerCount(),
+    frames: stage.frameCount(),
+    overflow: document.body.style.getPropertyValue('overflow'),
+    loads: [...loads],
+  });
+  const none = { dialogs: 0, listeners: 0, timers: 0, frames: 0, overflow: 'auto', loads: [] };
+  assert.equal(asked, 1);
+  assert.deepEqual(left(), none);
+  assert.equal(handle.open({ name: 'mira' }), false, 'a destroyed mount opens nothing');
+  handle.close();
+  handle.destroy();
+  assert.deepEqual(left(), none);
+});
