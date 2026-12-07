@@ -170,6 +170,24 @@
       ],
       "packages": [],
       "attackTests": {}
+    },
+    "FP-F3": {
+      "kind": "fix",
+      "target": "FP-4",
+      "finding": "FP-A4-1",
+      "paths": [
+        "site/profile/flow.js",
+        "site/profile/flip.js",
+        "tests/unit/flow.test.mjs",
+        "tests/unit/flip.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {
+        "tests/attack/FP-4/FP-A4-1.test.mjs": {
+          "tests": null,
+          "sha256": "7b3dfd856495a5a6d272d41145d359f65946f08c3847740ae318dfa875cc1028"
+        }
+      }
     }
   }
 }
