@@ -83,6 +83,12 @@ export function mountProfile(options, env) {
   let overflow = '';
 
   const q = (selector) => dialog.querySelector(selector);
+  /**
+   * N3, N4, N9: one profile at a time on the page, whichever mount shows it. Another mount's open (or closing) profile
+   * holds the body's overflow, so this one opens nothing until it is gone, and the page keeps its own overflow.
+   */
+  const shownElsewhere = () => [...document.body.children].some((e) => e !== dialog && e.tagName === 'DIALOG'
+    && e.classList.contains('fp') && e.open);
   const ppc = () => q('.fp-passport')?.querySelector('.ppc') ?? null;
   const lean = (tx, ty) => {
     const card = ppc();
@@ -294,7 +300,7 @@ export function mountProfile(options, env) {
       if (!isRecord(given) || typeof given.name !== 'string' || !isPlace(given.card) || !isPlace(given.trigger)) {
         throw new TypeError('Invalid type for the request');
       }
-      if (destroyed || flow.phase !== 'closed' || !NAME.test(given.name)) return false;
+      if (destroyed || flow.phase !== 'closed' || !NAME.test(given.name) || shownElsewhere()) return false;
       let card;
       try {
         card = member(given.name);

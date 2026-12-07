@@ -219,3 +219,34 @@ test('N5, N12: a mount destroyed inside ask shows, locks, hears and loads nothin
   handle.destroy();
   assert.deepEqual(left(), none);
 });
+
+test('N3, N4, N9, N12: two mounts on a page show one profile at a time; the page overflow comes back', async () => {
+  const { document, window, stage } = makeStage();
+  const options = {
+    member: (name) => byName.get(name),
+    load: (name) => Promise.resolve(profileOf(name, NOW)),
+    now: () => NOW,
+  };
+  const first = mountProfile(options, { document, window });
+  const second = mountProfile(options, { document, window });
+  const shown = () => stage.all(document.body, 'dialog').filter((d) => d.open).length;
+  const overflow = () => document.body.style.getPropertyValue('overflow');
+  document.body.style.setProperty('overflow', 'auto');
+  assert.equal(first.open({ name: 'ada' }), true);
+  assert.equal(second.open({ name: 'mira' }), false, 'one profile at a time on the page');
+  assert.deepEqual([shown(), overflow()], [1, 'hidden']);
+  // while the first one closes it still holds the page
+  first.close();
+  assert.equal(second.open({ name: 'mira' }), false, 'not while the first one is closing');
+  stage.advance(2000);
+  await settle();
+  assert.deepEqual([shown(), overflow()], [0, 'auto']);
+  // once it is shut the other mount opens, and gives back the page's own overflow
+  assert.equal(second.open({ name: 'mira' }), true);
+  assert.deepEqual([shown(), overflow()], [1, 'hidden']);
+  assert.equal(first.open({ name: 'ada' }), false);
+  first.destroy();
+  assert.deepEqual([shown(), overflow()], [1, 'hidden'], 'destroying the other mount leaves this profile as it is');
+  second.destroy();
+  assert.deepEqual([shown(), overflow()], [0, 'auto']);
+});
