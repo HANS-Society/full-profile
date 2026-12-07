@@ -624,7 +624,8 @@
   .fp-stat[data-lit="true"] .fp-flame { animation: fp-sway 1.6s ease-in-out infinite; }
   .fp-tile[data-state="loading"] .fp-skel-bar::after { animation: fp-sweep 1.6s linear infinite; }
 
-  /* W12: the sample uses open, nonmodal dialogs. Show each tile in its final state. */
+  /* W12: keep the sample's passport portrait and detail tile at rest. */
+  .fp[open]:not(:modal) .ppc-portrait img,
   .fp[open]:not(:modal) .fp-tile[data-state] *,
   .fp[open]:not(:modal) .fp-tile[data-state] *::before,
   .fp[open]:not(:modal) .fp-tile[data-state] *::after { animation: none; }

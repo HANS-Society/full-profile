@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { profile } from '../attack/FP-V3/sample-motion.mjs';
 
 // FP-3's own tests: the D and M rules of SPEC.md section 5 that the file states in words a test can read.
 const CSS = readFileSync(new URL('../../site/profile/profile.css', import.meta.url), 'utf8');
@@ -451,6 +452,16 @@ test('W12: the open nonmodal sample keeps tile contents, medal shine and loading
   const sampleTile = '.fp[open]:not(:modal) .fp-tile[data-state]';
   for (const target of ['*', '*::before', '*::after']) {
     assert.equal(get(`${sampleTile} ${target}`, 'animation', calm), 'none', target);
+  }
+});
+
+test('W12: only a live portrait with normal motion breathes', () => {
+  for (const modal of [false, true]) {
+    for (const reduced of [false, true]) {
+      const { dialog, animation } = profile('ada', modal, reduced);
+      const portrait = dialog.querySelector('.ppc-portrait').querySelector('img');
+      assert.equal(animation(portrait), modal && !reduced ? 'ppc-breathe' : 'none');
+    }
   }
 });
 
