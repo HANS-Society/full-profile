@@ -17,6 +17,8 @@
   overflow: hidden;
   color: var(--hv-paper);
   font: 15px/1.45 var(--hv-body);
+  --fp-move: 1;
+  --fp-sheet: 0;
 }
 .fp[open] { display: block; }
 .fp::backdrop { background: transparent; }
@@ -414,6 +416,7 @@
 
 /* D14, D18: the phone, a sheet from 64 pixels under the top. */
 @media (max-width: 719px) {
+  .fp { --fp-move: 0; --fp-sheet: 1; }
   .fp-stage {
     display: block;
     top: 64px;
@@ -451,23 +454,43 @@
 @keyframes fp-fade-out {
   to { opacity: 0; }
 }
+/* The passport and the tile move on their own only in the wide layout (--fp-move 1), the sheet only on a phone
+   (--fp-sheet 1): each element keeps one animation name at every width, so crossing 720 never starts one again. */
 @keyframes fp-grow {
-  from { transform: translate(var(--fp-x), var(--fp-y)) scale(var(--fp-s)); }
+  from {
+    transform: translate(calc(var(--fp-x) * var(--fp-move)), calc(var(--fp-y) * var(--fp-move)))
+    scale(calc(1 + (var(--fp-s) - 1) * var(--fp-move)));
+  }
 }
 @keyframes fp-shrink {
-  to { transform: translate(var(--fp-x), var(--fp-y)) scale(var(--fp-s)); }
+  to {
+    transform: translate(calc(var(--fp-x) * var(--fp-move)), calc(var(--fp-y) * var(--fp-move)))
+    scale(calc(1 + (var(--fp-s) - 1) * var(--fp-move)));
+  }
 }
 @keyframes fp-rise {
-  from { opacity: 0; transform: translateY(24px) scale(.96); }
+  from {
+    opacity: calc(1 - var(--fp-move));
+    transform: translateY(calc(24px * var(--fp-move))) scale(calc(1 - .04 * var(--fp-move)));
+  }
 }
 @keyframes fp-fall {
-  to { opacity: 0; transform: translateY(24px) scale(.96); }
+  to {
+    opacity: calc(1 - var(--fp-move));
+    transform: translateY(calc(24px * var(--fp-move))) scale(calc(1 - .04 * var(--fp-move)));
+  }
 }
 @keyframes fp-slide {
-  from { opacity: 0; transform: translateX(-64px) scale(.96); }
+  from {
+    opacity: calc(1 - var(--fp-move));
+    transform: translateX(calc(-64px * var(--fp-move))) scale(calc(1 - .04 * var(--fp-move)));
+  }
 }
 @keyframes fp-tuck {
-  to { opacity: 0; transform: translateX(-64px) scale(.96); }
+  to {
+    opacity: calc(1 - var(--fp-move));
+    transform: translateX(calc(-64px * var(--fp-move))) scale(calc(1 - .04 * var(--fp-move)));
+  }
 }
 @keyframes fp-lift-in {
   from { opacity: 0; transform: translateY(12px); }
@@ -476,10 +499,10 @@
   from { opacity: 0; transform: rotate(-90deg) scale(.6); }
 }
 @keyframes fp-sheet-up {
-  from { transform: translateY(100%); }
+  from { transform: translateY(calc(100% * var(--fp-sheet))); }
 }
 @keyframes fp-sheet-down {
-  to { transform: translateY(100%); }
+  to { transform: translateY(calc(100% * var(--fp-sheet))); }
 }
 @keyframes fp-pop {
   from { opacity: 0; transform: rotate(-8deg) scale(.4); }
@@ -516,6 +539,14 @@
   }
   .fp[data-motion="grow"] .fp-close, .fp[data-motion="rise"] .fp-close {
     animation: fp-turn-in 320ms var(--hv-spring) 200ms backwards;
+  }
+
+  /* M3: the sheet; it moves only on a phone (--fp-sheet). */
+  .fp[data-motion="grow"] .fp-stage, .fp[data-motion="rise"] .fp-stage {
+    animation: fp-sheet-up 420ms var(--hv-ease) backwards;
+  }
+  .fp[data-motion="shrink"] .fp-stage, .fp[data-motion="fall"] .fp-stage {
+    animation: fp-sheet-down 300ms var(--hv-ease) forwards;
   }
 
   /* M10: closing. */
@@ -576,17 +607,6 @@
   }
   .fp-stat[data-lit="true"] .fp-flame { animation: fp-sway 1.6s ease-in-out infinite; }
   .fp-tile[data-state="loading"] .fp-skel-bar::after { animation: fp-sweep 1.6s linear infinite; }
-}
-
-/* M3: the phone; the sheet moves, carrying the passport and the tile. */
-@media (prefers-reduced-motion: no-preference) and (max-width: 719px) {
-  .fp[data-motion="grow"] .fp-stage, .fp[data-motion="rise"] .fp-stage {
-    animation: fp-sheet-up 420ms var(--hv-ease) backwards;
-  }
-  .fp[data-motion="shrink"] .fp-stage, .fp[data-motion="fall"] .fp-stage {
-    animation: fp-sheet-down 300ms var(--hv-ease) forwards;
-  }
-  .fp[data-motion] .fp-passport, .fp[data-motion] .fp-tile { animation: none; }
 }
 
 /* M12, K6b: with reduced motion nothing moves. */
