@@ -178,6 +178,9 @@ test('E1: the card and earned must hold the same badges, in any order', () => {
   refused(input(card, [earned[0], { ...earned[1], tier: 3 }], []), RangeError, 'the same id with another tier');
   refused(input([], earned.slice(0, 1), []), RangeError);
   refused(input(card.slice(0, 1), [{ id: 'pioneer', tier: 0, next: null }], []), RangeError, 'another badge');
+  const twice = [{ id: 'pioneer', tier: 0 }, { id: 'pioneer', tier: 0 }];
+  const two = [{ id: 'pioneer', tier: 0, next: null }, { id: 'first-bug', tier: 0, next: null }];
+  refused(input(twice, two, []), RangeError, 'a card badge twice, as many as earned');
 });
 
 test('E1: other keys are not read, so the whole record can be given', () => {
