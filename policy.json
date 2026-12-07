@@ -287,6 +287,22 @@
           "sha256": "a98d163c697b5fb3c37ad03f362bd828f1178173ac328327ef271b707103b343"
         }
       }
+    },
+    "FP-F10": {
+      "kind": "fix",
+      "target": "FP-F7",
+      "finding": "FP-V2-1",
+      "paths": [
+        "site/profile/mount.js",
+        "tests/unit/mount.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {
+        "tests/attack/FP-V2/FP-V2-1.test.mjs": {
+          "tests": null,
+          "sha256": "06d8f5a71e5605e326831429b0eecdd596d20d40188037f356815188302afc84"
+        }
+      }
     }
   }
 }
