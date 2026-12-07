@@ -243,7 +243,8 @@ test('D11, D13: the X and Try again, their focus outlines', () => {
   assert.equal(get('.fp-close', 'right'), '16px');
   assert.equal(get('.fp-close', 'top', phone), '10px');
   assert.equal(get('.fp-close', 'right', phone), '12px');
-  assert.equal(get('.fp-close::before', 'box-shadow'), 'inset 0 0 0 1px var(--hv-line-2), 0 8px 20px -8px rgba(0, 0, 0, .7)');
+  assert.equal(get('.fp-close::before', 'box-shadow'),
+    'inset 0 0 0 1px var(--hv-line-2), 0 8px 20px -8px rgba(0, 0, 0, .7)');
   assert.ok(outlined(get('.fp-close:focus-visible', 'outline'), '2px'));
   assert.equal(get('.fp-close:focus-visible', 'outline-offset'), '2px');
   assert.ok(outlined(get('.fp-retry:focus-visible', 'outline'), '2px'));
