@@ -159,6 +159,17 @@
       ],
       "packages": [],
       "attackTests": {}
+    },
+    "FP-F2": {
+      "kind": "fix",
+      "target": "FP-3",
+      "finding": "FP-A3-2",
+      "paths": [
+        "site/profile/profile.css",
+        "tests/unit/css.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {}
     }
   }
 }
