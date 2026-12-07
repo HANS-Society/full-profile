@@ -432,6 +432,13 @@ test('M6 to M9: the hover moves, the band, the flame and the sweep', () => {
   assert.ok(has(sweep, ['linear', 'infinite']));
 });
 
+test('W12: the open nonmodal sample keeps tile contents, medal shine and loading bars still', () => {
+  const sampleTile = '.fp[open]:not(:modal) .fp-tile[data-state]';
+  for (const target of ['*', '*::before', '*::after']) {
+    assert.equal(get(`${sampleTile} ${target}`, 'animation', calm), 'none', target);
+  }
+});
+
 test('M12: no hover move and no transform change outside the calm @media', () => {
   for (const r of sheet.rules) {
     if (r.selectors.some((s) => s.includes(':hover') || s.includes(':focus')) && r.decls.has('transform')) {
