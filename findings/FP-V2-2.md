@@ -15,3 +15,6 @@ Test: tests/attack/FP-V2/FP-V2-2.test.mjs
 
 The loading rule matches the sample's tile, so the same band that indicates an active load on the live profile
 keeps sweeping across the published still.
+
+The ready sample shows the same issue on Ada. With no `data-motion` on her dialog, the lit streak flame’s computed
+animation is `fp-sway`, lasting 1.6 seconds and repeating indefinitely. The idle sample showed a nonidentity transform.
