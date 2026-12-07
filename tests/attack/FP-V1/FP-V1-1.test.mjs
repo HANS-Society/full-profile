@@ -39,7 +39,11 @@ test('N2: opening reads nothing the list does not name from the page\'s own elem
   const body = watched(env.document.body, () => {}, (t, key) => (key === 'children'
     ? t.children.map((child) => watched(child, note))
     : Reflect.get(t, key, t)));
-  const document = watched(env.document, () => {}, (t, key) => (key === 'body' ? body : Reflect.get(t, key, t)));
+  // The stand-in's document.body is read-only and cannot be reconfigured, so a proxy of env.document may not answer
+  // `body` with another object (JavaScript throws a TypeError). The document mount.js gets is a proxy of an empty
+  // object instead: `body` is the watched body, every other read is env.document's own.
+  const rest = watched(env.document, () => {});
+  const document = new Proxy({}, { get: (t, key) => (key === 'body' ? body : rest[key]) });
   const handle = mountProfile({
     member: (name) => members.find((m) => m.name === name) ?? null,
     load: (name) => Promise.resolve(profileOf(name, NOW)),
