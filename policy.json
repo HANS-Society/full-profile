@@ -220,6 +220,22 @@
           "sha256": "658eb1d77d6c94859afb57ad392e4d21c8c009e245a8b2a50fb829abb8646b54"
         }
       }
+    },
+    "FP-F6": {
+      "kind": "fix",
+      "target": "FP-5",
+      "finding": "FP-A5-3",
+      "paths": [
+        "site/profile/mount.js",
+        "tests/unit/mount.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {
+        "tests/attack/FP-5/FP-A5-3.test.mjs": {
+          "tests": null,
+          "sha256": "881edfa3f14ff9e7d0e88b51fe10633afd4205537162aac2b4abbf86046f11e9"
+        }
+      }
     }
   }
 }
