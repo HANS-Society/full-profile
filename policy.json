@@ -306,6 +306,22 @@
     },
     "FP-V3": {
       "kind": "verify"
+    },
+    "FP-F11": {
+      "kind": "fix",
+      "target": "FP-5",
+      "finding": "FP-V3-1",
+      "paths": [
+        "site/profile/mount.js",
+        "tests/unit/mount.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {
+        "tests/attack/FP-V3/FP-V3-1.test.mjs": {
+          "tests": null,
+          "sha256": "8efab1669901f78be2ad87f44bc079eb73d19ac9c4c565453c777af4a41c310f"
+        }
+      }
     }
   }
 }
