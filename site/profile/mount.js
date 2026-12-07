@@ -213,17 +213,19 @@ export function mountProfile(options, env) {
     tile.setAttribute('aria-busy', 'true');
   }
 
-  /** N9: the paint close. */
-  function paintClose() {
+  /** N9: the paint close; `settled` when the grow had ended (the flow was `open`, not `opening`). */
+  function paintClose(settled) {
     lean(0, 0);
     if (reduced()) {
       dialog.removeAttribute('data-motion');
       return;
     }
     const passport = q('.fp-passport');
-    if (!rest) {
+    // M10, N9: once the grow is over, the box at rest is measured again here, with data-motion removed, so a window
+    // resized since the open still shrinks the passport onto its trigger. A close during the grow keeps the open's box.
+    if (!rest || settled) {
       dialog.removeAttribute('data-motion');
-      rest = sized(passport);
+      rest = sized(passport) ?? rest;
     }
     const trigger = onPage(document, request.trigger) ? sized(request.trigger) : null;
     const move = trigger && rest && layoutFor(window.innerWidth) === 'split' ? flip(trigger, rest) : null;
@@ -276,6 +278,7 @@ export function mountProfile(options, env) {
 
   /** N11: feeds an event to the flow and does what its answer says, in order. */
   function feed(event, answer = null) {
+    const settled = flow.phase === 'open';
     const step = nextFlow(flow, event);
     flow = step.state;
     if (step.after) {
@@ -290,7 +293,7 @@ export function mountProfile(options, env) {
     else if (step.paint === 'ready') paintReady(answer);
     else if (step.paint === 'failed') paintFailed();
     else if (step.paint === 'loading') paintLoading();
-    else if (step.paint === 'close') paintClose();
+    else if (step.paint === 'close') paintClose(settled);
     else if (step.paint === 'shut') paintShut();
     if (step.load && !destroyed) startLoad(step.load);
   }
