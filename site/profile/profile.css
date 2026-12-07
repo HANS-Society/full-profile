@@ -134,7 +134,7 @@
 .fp-medal[data-none="true"] .fp-medal-ring strong { color: var(--hv-faint); }
 
 /* D7, D18: the numbers, five glass chips. */
-.fp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fp-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(142px, 1fr); gap: 12px; }
 .fp-stat:nth-child(5) { grid-column: 1 / -1; }
 .fp-stat {
   position: relative;
@@ -408,8 +408,10 @@
   .fp-stat:nth-child(n+4) { grid-column: span 3; }
   .fp-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* D15: the streak (the fourth chip) keeps 22px for its flame, so its track is at least 142px here and in two
+   columns (90px for 99,999, 28 of padding, 22 for the flame, 2 of air); the other chips share what is left. */
 @media (min-width: 1200px) {
-  .fp-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .fp-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(142px, 1fr) minmax(0, 1fr); }
   .fp-stat:nth-child(n) { grid-column: auto; }
   .fp-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
