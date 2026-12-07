@@ -250,3 +250,31 @@ test('N3, N4, N9, N12: two mounts on a page show one profile at a time; the page
   second.destroy();
   assert.deepEqual([shown(), overflow()], [0, 'auto']);
 });
+
+test('M10, N9: the close measures the resting passport again once the grow is over, not during it', () => {
+  const run = (beforeClose) => {
+    const env = makeStage({ view: { width: 1440, height: 800 },
+      passportBox: { left: 100, top: 100, width: 400, height: 600 } });
+    const { document, stage } = env;
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    stage.box(trigger, { left: 80, top: 130, width: 48, height: 24 });
+    const handle = mountProfile({ member: (name) => byName.get(name), load: () => new Promise(() => {}),
+      now: () => NOW }, env);
+    handle.open({ name: 'ada', trigger });
+    beforeClose(stage);
+    stage.view.width = 800;
+    stage.passportBox = { left: 24, top: 64, width: 240, height: 400 };
+    handle.close();
+    const dialog = document.body.querySelector('dialog');
+    const style = dialog.querySelector('.fp-passport').style;
+    const moves = ['--fp-x', '--fp-y', '--fp-s'].map((k) => style.getPropertyValue(k));
+    const got = [dialog.getAttribute('data-motion'), ...moves];
+    handle.destroy();
+    return got;
+  };
+  // the grow is over: the box at rest now is the new one, centre (144, 264), onto the trigger's centre (104, 142)
+  assert.deepEqual(run((stage) => stage.advance(1000)), ['shrink', '-40px', '-122px', '0.2']);
+  // a close during the grow keeps the open's box, centre (300, 400): the one jump M10 allows
+  assert.deepEqual(run((stage) => stage.advance(100)), ['shrink', '-196px', '-258px', '0.12']);
+});
