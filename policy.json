@@ -271,6 +271,22 @@
           "sha256": "651ef9a75d0ae8a5379a2c1a546ea295355900818b15450abad7037b911668d1"
         }
       }
+    },
+    "FP-F9": {
+      "kind": "fix",
+      "target": "FP-3",
+      "finding": "FP-V2-3",
+      "paths": [
+        "site/profile/profile.css",
+        "tests/unit/css.test.mjs"
+      ],
+      "packages": [],
+      "attackTests": {
+        "tests/attack/FP-V2/FP-V2-3.test.mjs": {
+          "tests": null,
+          "sha256": "a98d163c697b5fb3c37ad03f362bd828f1178173ac328327ef271b707103b343"
+        }
+      }
     }
   }
 }
