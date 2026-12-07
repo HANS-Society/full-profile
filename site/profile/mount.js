@@ -30,9 +30,24 @@ function withCommas(count) {
   return out;
 }
 
+/** Whether a request's card or trigger can be measured and focused: an element of the page. */
+function isElement(value) {
+  return value !== null && typeof value === 'object' && typeof value.getBoundingClientRect === 'function';
+}
+
+/** Whether the page holds the element; anything else is not on it. */
+function onPage(document, element) {
+  if (!isElement(element)) return false;
+  try {
+    return document.body.contains(element);
+  } catch {
+    return false;
+  }
+}
+
 /** A box with a width and a height above 0, or null. */
 function sized(element) {
-  if (!element) return null;
+  if (!isElement(element)) return null;
   const { left, top, width, height } = element.getBoundingClientRect();
   return width > 0 && height > 0 ? { left, top, width, height } : null;
 }
@@ -115,7 +130,13 @@ export function mountProfile(options, env) {
     dialog.setAttribute('aria-label', passportWords(card).full);
     dialog.innerHTML = frameMarkup(card, { base, ask: hasButton });
     shownCard = passportMarkup(card, { base, ask: false });
-    if (hasButton) q('[data-slot="ask"]').appendChild(button);
+    if (hasButton) {
+      try {
+        q('[data-slot="ask"]').appendChild(button);
+      } catch {
+        // the page's hook gave something that is not an element: its place stays empty
+      }
+    }
     for (const type of LISTENS) dialog.addEventListener(type, onEvent);
     document.body.appendChild(dialog);
     dialog.showModal();
@@ -196,7 +217,7 @@ export function mountProfile(options, env) {
       dialog.removeAttribute('data-motion');
       rest = sized(passport);
     }
-    const trigger = request.trigger && document.body.contains(request.trigger) ? sized(request.trigger) : null;
+    const trigger = onPage(document, request.trigger) ? sized(request.trigger) : null;
     const move = trigger && rest && layoutFor(window.innerWidth) === 'split' ? flip(trigger, rest) : null;
     if (move) {
       passport.style.setProperty('--fp-x', `${move.x}px`);
@@ -222,7 +243,7 @@ export function mountProfile(options, env) {
     const back = request.trigger ?? request.focused;
     request = null;
     rest = null;
-    if (back && document.body.contains(back)) back.focus();
+    if (onPage(document, back) && typeof back.focus === 'function') back.focus();
   }
 
   /** N6: one load, its answer fed to the flow, however it ends. */
@@ -242,7 +263,7 @@ export function mountProfile(options, env) {
       feed({ type: 'answer', seq, ok: result !== null }, result);
     };
     // A load that throws rejects this promise, so every answer comes after the paint that asked for it.
-    new Promise((resolve) => { resolve(load(name)); }).then(answer, () => answer(null));
+    new Promise((resolve) => { resolve(load(name)); }).then(answer, () => answer(null)).catch(() => undefined);
   }
 
   /** N11: feeds an event to the flow and does what its answer says, in order. */
