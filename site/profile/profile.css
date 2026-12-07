@@ -593,7 +593,8 @@
   .fp-badge[data-earned="true"]:hover .fp-badge-pic { transform: translateY(-3px) rotate(-6deg) scale(1.06); }
   .fp-medal:not(.fp-skel):hover .fp-medal-ring { transform: translateY(-3px) scale(1.04); }
   .fp-close svg { transition: transform 240ms var(--hv-spring); }
-  .fp-close:hover svg, .fp-close:focus-visible svg { transform: rotate(90deg); }
+  /* M6: on focus, also the focus the dialog gives Close when a pointer opens it; the outline stays keyboard-only. */
+  .fp-close:hover svg, .fp-close:focus svg, .fp-close:focus-visible svg { transform: rotate(90deg); }
   .fp-retry { transition: transform 180ms var(--hv-spring), filter 160ms var(--hv-ease); }
   .fp-retry:hover { transform: translateY(-2px); filter: brightness(1.15); }
 

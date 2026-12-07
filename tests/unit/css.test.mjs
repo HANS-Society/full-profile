@@ -439,3 +439,16 @@ test('M12: no hover move and no transform change outside the calm @media', () =>
     }
   }
 });
+
+test('M6, D11: the X turns on any focus, after a click too; its outline stays on :focus-visible', () => {
+  // The dialog moves the focus to Close when it opens (K8); after a click the browser does not count that focus as
+  // :focus-visible, so the turn must also come on :focus.
+  for (const sel of ['.fp-close:hover svg', '.fp-close:focus svg', '.fp-close:focus-visible svg']) {
+    assert.equal(get(sel, 'transform', calm), 'rotate(90deg)', sel);
+  }
+  assert.ok(sheet.rules.some((r) => r.selectors.includes('.fp-close:focus svg')
+    && r.selectors.includes('.fp-close:hover svg')), 'one rule: the pointer and the focus turn it alike');
+  assert.equal(get('.fp-close svg', 'transition', calm), 'transform 240ms var(--hv-spring)');
+  assert.equal(get('.fp-close:focus', 'outline'), undefined, 'no outline for a pointer focus');
+  assert.ok(outlined(get('.fp-close:focus-visible', 'outline'), '2px'));
+});
