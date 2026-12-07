@@ -243,7 +243,8 @@ test('D11, D13: the X and Try again, their focus outlines', () => {
   assert.equal(get('.fp-close', 'right'), '16px');
   assert.equal(get('.fp-close', 'top', phone), '10px');
   assert.equal(get('.fp-close', 'right', phone), '12px');
-  assert.equal(get('.fp-close', 'box-shadow'), 'inset 0 0 0 1px var(--hv-line-2), 0 8px 20px -8px rgba(0, 0, 0, .7)');
+  assert.equal(get('.fp-close::before', 'box-shadow'),
+    'inset 0 0 0 1px var(--hv-line-2), 0 8px 20px -8px rgba(0, 0, 0, .7)');
   assert.ok(outlined(get('.fp-close:focus-visible', 'outline'), '2px'));
   assert.equal(get('.fp-close:focus-visible', 'outline-offset'), '2px');
   assert.ok(outlined(get('.fp-retry:focus-visible', 'outline'), '2px'));
@@ -349,10 +350,24 @@ test('M1, M2: the opening\'s times, delays and easings', () => {
   }
   assert.deepEqual(frameAt(moveOf('.fp[data-motion="grow"] .fp-tile', false), 'from', false),
     { opacity: '0', transform: 'translateX(-64px) scale(0.96)' });
-  const x = frameAt(moveOf('.fp[data-motion="grow"] .fp-close', false), 'from', false);
-  assert.equal(x.opacity, '0');
-  assert.ok(x.transform.includes('rotate(-90deg)') && x.transform.includes('scale(0.6)'), x.transform);
   assert.ok(still(frameAt(moveOf('.fp[data-motion="grow"] .fp-stage', false), 'from', false)), 'no sheet when wide');
+});
+
+test('D14, M3: the Close artwork turns in while the 44px button stays full size', () => {
+  for (const axis of ['width', 'height']) {
+    assert.equal(get('.fp-close', axis, phone) ?? get('.fp-close', axis), '44px');
+  }
+  for (const kind of ['grow', 'rise']) {
+    const button = `.fp[data-motion="${kind}"] .fp-close`;
+    const fade = moveOf(button, true);
+    assert.equal(frameAt(fade, 'from', true).opacity, '0');
+    for (const frame of Object.values(framesOf(fade))) assert.equal(frame.transform, undefined);
+    for (const selector of [`${button}::before`, `${button} svg path`]) {
+      const turn = moveOf(selector, true);
+      assert.deepEqual([motion(turn).ms, motion(turn).delay], [320, 200]);
+      assert.equal(frameAt(turn, 'from', true).transform, 'rotate(-90deg) scale(0.6)');
+    }
+  }
 });
 
 test('M3, M10: the phone\'s sheet carries the passport and the tile; the closing\'s times', () => {

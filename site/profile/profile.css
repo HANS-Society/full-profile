@@ -1,6 +1,6 @@
-/* FP-3 builds this file (tasks/FP-3.md): the profile's look and motion, SPEC.md section 5. */
+/* FP-3: profile styles (SPEC.md §5). */
 
-/* D17: the dialog, with the browser's own dialog look set aside. */
+/* D17: dialog reset. */
 .fp {
   position: fixed;
   inset: 0;
@@ -323,7 +323,7 @@
   font: 600 12px/1 var(--hv-display);
 }
 
-/* D11, K7: the X. */
+/* D11, K7: Close keeps its full hit area while the artwork turns. */
 .fp-close {
   font: inherit;
   position: absolute;
@@ -338,11 +338,21 @@
   border: 0;
   border-radius: 50%;
   color: var(--hv-ice);
-  background: var(--hv-glass-hi), rgba(10, 22, 52, .72);
-  box-shadow: inset 0 0 0 1px var(--hv-line-2), 0 8px 20px -8px rgba(0, 0, 0, .7);
+  background: transparent;
   cursor: pointer;
 }
+.fp-close::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--hv-glass-hi), rgba(10, 22, 52, .72);
+  box-shadow: inset 0 0 0 1px var(--hv-line-2), 0 8px 20px -8px rgba(0, 0, 0, .7);
+}
 .fp-close svg { display: block; width: 18px; height: 18px; }
+.fp-close svg path { transform-origin: center; }
 .fp-close:focus-visible { outline: 2px solid var(--hv-sky); outline-offset: 2px; }
 
 /* D12: loading, the skeleton in the final layout. */
@@ -449,15 +459,14 @@
   .fp-medal-ring { width: 72px; height: 72px; }
 }
 
-/* M1 to M10: the motion, only when it is welcome (K6). */
+/* M1–M10: motion (K6). */
 @keyframes fp-fade-in {
   from { opacity: 0; }
 }
 @keyframes fp-fade-out {
   to { opacity: 0; }
 }
-/* The passport and the tile move on their own only in the wide layout (--fp-move 1), the sheet only on a phone
-   (--fp-sheet 1): each element keeps one animation name at every width, so crossing 720 never starts one again. */
+/* Layout variables keep animation names stable across the 720px breakpoint. */
 @keyframes fp-grow {
   from {
     transform: translate(calc(var(--fp-x) * var(--fp-move)), calc(var(--fp-y) * var(--fp-move)))
@@ -498,7 +507,7 @@
   from { opacity: 0; transform: translateY(12px); }
 }
 @keyframes fp-turn-in {
-  from { opacity: 0; transform: rotate(-90deg) scale(.6); }
+  from { transform: rotate(-90deg) scale(.6); }
 }
 @keyframes fp-sheet-up {
   from { transform: translateY(calc(100% * var(--fp-sheet))); }
@@ -540,10 +549,14 @@
     animation: fp-lift-in 300ms var(--hv-ease) 280ms backwards;
   }
   .fp[data-motion="grow"] .fp-close, .fp[data-motion="rise"] .fp-close {
+    animation: fp-fade-in 320ms var(--hv-spring) 200ms backwards;
+  }
+  .fp[data-motion="grow"] .fp-close::before, .fp[data-motion="rise"] .fp-close::before,
+  .fp[data-motion="grow"] .fp-close svg path, .fp[data-motion="rise"] .fp-close svg path {
     animation: fp-turn-in 320ms var(--hv-spring) 200ms backwards;
   }
 
-  /* M3: the sheet; it moves only on a phone (--fp-sheet). */
+  /* M3: phone sheet. */
   .fp[data-motion="grow"] .fp-stage, .fp[data-motion="rise"] .fp-stage {
     animation: fp-sheet-up 420ms var(--hv-ease) backwards;
   }
@@ -593,12 +606,12 @@
   .fp-badge[data-earned="true"]:hover .fp-badge-pic { transform: translateY(-3px) rotate(-6deg) scale(1.06); }
   .fp-medal:not(.fp-skel):hover .fp-medal-ring { transform: translateY(-3px) scale(1.04); }
   .fp-close svg { transition: transform 240ms var(--hv-spring); }
-  /* M6: on focus, also the focus the dialog gives Close when a pointer opens it; the outline stays keyboard-only. */
+  /* M6: turn on pointer focus too; keep the outline keyboard-only. */
   .fp-close:hover svg, .fp-close:focus svg, .fp-close:focus-visible svg { transform: rotate(90deg); }
   .fp-retry { transition: transform 180ms var(--hv-spring), filter 160ms var(--hv-ease); }
   .fp-retry:hover { transform: translateY(-2px); filter: brightness(1.15); }
 
-  /* M7, M8, M9: the band on a top 3 ring, the flame, the sweep. */
+  /* M7–M9: looping accents. */
   .fp-tile[data-state="ready"] .fp-medal[data-top3="true"] .fp-medal-ring::before {
     animation: fp-shine 6s ease-in-out 1420ms infinite;
   }
