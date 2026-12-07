@@ -181,6 +181,38 @@ test('N12: destroy before any open, and destroy while it closes', () => {
   assert.equal(p.document.body.style.getPropertyValue('overflow'), '');
 });
 
+for (const reduced of [false, true]) {
+  test(`N9: canceling in ask leaves the page untouched until shut (reduced motion: ${reduced})`, () => {
+    const p = page({ reduced });
+    p.rows.ada.focus();
+    const style = p.document.body.style;
+    style.setProperty('overflow', 'auto');
+    const second = mountProfile(p.options, p.env);
+    let returned = false;
+    const first = mountProfile({ ...p.options, ask() {
+      first.close();
+      returned = true;
+      return p.rows.mira;
+    } }, p.env);
+
+    assert.equal(first.open({ name: 'ada', trigger: p.rows.ada }), false);
+    assert.equal(returned, true);
+    assert.equal(p.dialog(), null);
+    assert.deepEqual([p.stage.writes.length, p.stage.listenerCount(), p.loads.length], [0, 0, 0]);
+    assert.equal(style.getPropertyValue('overflow'), 'auto');
+    assert.equal(p.document.activeElement, p.rows.ada);
+    if (!reduced) p.stage.advance(299);
+    assert.equal(second.open({ name: 'mira' }), false);
+    p.stage.advance(reduced ? 0 : 1);
+    assert.equal(p.stage.timerCount(), 0);
+    assert.equal(second.open({ name: 'mira' }), true);
+    first.destroy();
+    assert.equal(style.getPropertyValue('overflow'), 'hidden');
+    second.destroy();
+    assert.equal(style.getPropertyValue('overflow'), 'auto');
+  });
+}
+
 test('N5, N12: a mount destroyed inside ask shows, locks, hears and loads nothing, and opens no more', async () => {
   const { document, window, stage } = makeStage();
   document.body.style.setProperty('overflow', 'auto');

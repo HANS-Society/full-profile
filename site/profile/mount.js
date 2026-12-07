@@ -9,8 +9,8 @@ const BASE = 'https://app.joinhans.io';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const NAME = /^[a-z0-9_]{3,20}$/;
 const LISTENS = ['click', 'keydown', 'cancel', 'pointermove', 'pointerout'];
-// A page hook can call open() before the first dialog exists for shownElsewhere() to find.
-const openingProfiles = new WeakMap();
+// Keep ownership from the first page hook through shut, even if close cancels before a dialog exists.
+const activeProfiles = new WeakMap();
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -84,6 +84,7 @@ export function mountProfile(options, env) {
   let shownCard = '';
   let overflow = '';
 
+  const isLive = () => flow.phase === 'opening' || flow.phase === 'open';
   const q = (selector) => dialog.querySelector(selector);
   /**
    * N3, N4, N9: one profile at a time on the page, whichever mount shows it. Another mount's open (or closing) profile
@@ -125,15 +126,16 @@ export function mountProfile(options, env) {
   }
 
   /** N4, N5: the paint open. */
-  function paintOpen(card) {
+  function paintOpen(openRequest) {
+    const card = openRequest.member;
     let button = null;
     try {
       button = ask ? ask(card) : null;
     } catch {
       button = null;
     }
-    // N12: the page may destroy the mount from inside ask; then nothing is shown, locked, heard or loaded.
-    if (destroyed) return;
+    // The page can close or destroy the profile from ask, before it has a dialog to paint.
+    if (request !== openRequest || !isLive()) return;
     const hasButton = button !== null && typeof button === 'object';
     dialog = document.createElement('dialog');
     dialog.setAttribute('class', 'fp');
@@ -217,6 +219,7 @@ export function mountProfile(options, env) {
 
   /** N9: the paint close; `settled` when the grow had ended (the flow was `open`, not `opening`). */
   function paintClose(settled) {
+    if (!dialog) return;
     lean(0, 0);
     if (reduced()) {
       dialog.removeAttribute('data-motion');
@@ -245,16 +248,18 @@ export function mountProfile(options, env) {
     if (frame !== null) window.cancelAnimationFrame(frame);
     timer = null;
     frame = null;
-    if (!dialog) return;
-    for (const type of LISTENS) dialog.removeEventListener(type, onEvent);
-    dialog.close();
-    dialog.remove();
-    dialog = null;
-    if (overflow) document.body.style.setProperty('overflow', overflow);
-    else document.body.style.removeProperty('overflow');
-    const back = request.trigger ?? request.focused;
+    const back = dialog && (request.trigger ?? request.focused);
+    if (dialog) {
+      for (const type of LISTENS) dialog.removeEventListener(type, onEvent);
+      dialog.close();
+      dialog.remove();
+      dialog = null;
+      if (overflow) document.body.style.setProperty('overflow', overflow);
+      else document.body.style.removeProperty('overflow');
+    }
     request = null;
     rest = null;
+    releaseProfile();
     if (onPage(document, back) && typeof back.focus === 'function') back.focus();
   }
 
@@ -291,17 +296,17 @@ export function mountProfile(options, env) {
         feed({ type });
       }, ms);
     }
-    if (step.paint === 'open') paintOpen(request.member);
+    if (step.paint === 'open') paintOpen(request);
     else if (step.paint === 'ready') paintReady(answer);
     else if (step.paint === 'failed') paintFailed();
     else if (step.paint === 'loading') paintLoading();
     else if (step.paint === 'close') paintClose(settled);
     else if (step.paint === 'shut') paintShut();
-    if (step.load && !destroyed) startLoad(step.load);
+    if (step.load && isLive() && flow.seq === step.load.seq) startLoad(step.load);
   }
 
-  function releaseOpening() {
-    if (openingProfiles.get(document) === open) openingProfiles.delete(document);
+  function releaseProfile() {
+    if (activeProfiles.get(document) === open) activeProfiles.delete(document);
   }
 
   function open(given) {
@@ -309,8 +314,8 @@ export function mountProfile(options, env) {
       throw new TypeError('Invalid type for the request');
     }
     if (destroyed || flow.phase !== 'closed' || !NAME.test(given.name)
-      || openingProfiles.has(document) || shownElsewhere()) return false;
-    openingProfiles.set(document, open);
+      || activeProfiles.has(document) || shownElsewhere()) return false;
+    activeProfiles.set(document, open);
     try {
       let card;
       try {
@@ -322,11 +327,12 @@ export function mountProfile(options, env) {
       }
       if (destroyed) return false;
       const focused = document.activeElement === document.body ? null : document.activeElement;
-      request = { member: card, card: given.card ?? null, trigger: given.trigger ?? null, focused };
+      const openRequest = { member: card, card: given.card ?? null, trigger: given.trigger ?? null, focused };
+      request = openRequest;
       feed({ type: 'open', name: given.name, motion: !reduced() });
-      return !destroyed;
+      return dialog !== null && request === openRequest;
     } finally {
-      releaseOpening();
+      if (flow.phase === 'closed') releaseProfile();
     }
   }
 
@@ -338,7 +344,6 @@ export function mountProfile(options, env) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      releaseOpening();
       paintShut();
       flow = startFlow();
     },
