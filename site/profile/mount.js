@@ -124,6 +124,8 @@ export function mountProfile(options, env) {
     } catch {
       button = null;
     }
+    // N12: the page may destroy the mount from inside ask; then nothing is shown, locked, heard or loaded.
+    if (destroyed) return;
     const hasButton = button !== null && typeof button === 'object';
     dialog = document.createElement('dialog');
     dialog.setAttribute('class', 'fp');
@@ -284,7 +286,7 @@ export function mountProfile(options, env) {
     else if (step.paint === 'loading') paintLoading();
     else if (step.paint === 'close') paintClose();
     else if (step.paint === 'shut') paintShut();
-    if (step.load) startLoad(step.load);
+    if (step.load && !destroyed) startLoad(step.load);
   }
 
   return {
