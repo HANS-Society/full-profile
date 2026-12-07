@@ -13,8 +13,8 @@ The regression follows the sample's linked styles for the ready, loading and fai
 
 ## Steps
 
-1. Open `site/profile/sample.html` in a private Brave window with normal motion and leave Ada's profile untouched.
+1. Open `site/profile/sample.html` in private Brave at 1440 by 800 CSS pixels. Use normal motion and leave Ada still.
 2. Inspect the portrait image for Hansian #0003. Its computed animation is `ppc-breathe`, 6 seconds, infinite.
-3. Read the computed transform over time. Its scale measured 1.02874, 1.02809 and 1.01445 over 2.11 seconds.
+3. Read the computed transform over time. On the 300-pixel portrait, the scale changed from 1.01615 to 1.02934.
    Ada's flame and both top-three ring bands, and the loading sweep in Kenji's sample, all reported
    `animation-name: none` with a zero-second duration.
