@@ -317,6 +317,8 @@ export function mountProfile(options, env) {
       || activeProfiles.has(document) || shownElsewhere()) return false;
     activeProfiles.set(document, open);
     try {
+      const active = document.activeElement;
+      const focused = active === document.body ? null : active;
       let card;
       try {
         card = member(given.name);
@@ -326,7 +328,6 @@ export function mountProfile(options, env) {
         return false;
       }
       if (destroyed) return false;
-      const focused = document.activeElement === document.body ? null : document.activeElement;
       const openRequest = { member: card, card: given.card ?? null, trigger: given.trigger ?? null, focused };
       request = openRequest;
       feed({ type: 'open', name: given.name, motion: !reduced() });

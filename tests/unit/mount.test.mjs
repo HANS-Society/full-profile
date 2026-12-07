@@ -114,6 +114,24 @@ test('N8: a failure leaves the focus where it is when it is not on the X', async
   assert.equal(p.document.activeElement, button);
 });
 
+test('N9, N12: close and destroy restore the focus captured before a member lookup', () => {
+  const p = page();
+  const handle = mountProfile({ ...p.options, member(name) {
+    p.rows.mira.focus();
+    return p.options.member(name);
+  } }, p.env);
+  p.rows.ada.focus();
+  assert.equal(handle.open({ name: 'ada' }), true);
+  handle.close();
+  p.stage.advance(300);
+  assert.equal(p.document.activeElement, p.rows.ada);
+
+  p.rows.zed.focus();
+  assert.equal(handle.open({ name: 'ada' }), true);
+  handle.destroy();
+  assert.equal(p.document.activeElement, p.rows.zed);
+});
+
 test('N9: other keys do nothing; Esc twice closes once', () => {
   const p = page();
   mountProfile(p.options, p.env).open({ name: 'ada', trigger: p.rows.ada });
