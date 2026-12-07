@@ -47,8 +47,7 @@ export function countAt(target, ms) {
   needValue(Number.isSafeInteger(target) && target >= 0, 'target');
   const p = Math.min(1, Math.max(0, ms / COUNT_MS));
   if (p === 1) return target;
-  const shown = Math.round(target * (1 - (1 - p) ** 3));
-  return shown === 0 ? 0 : shown;
+  return Math.round(target * (1 - (1 - p) ** 3));
 }
 
 /** 'sheet' for a phone's window, 'split' for a wider one (SPEC.md G6). */
