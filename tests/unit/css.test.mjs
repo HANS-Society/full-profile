@@ -169,6 +169,48 @@ test('D7: the chips, their columns at each width, the flame', () => {
   assert.equal(get('.fp-stat[data-lit="true"] .fp-flame', 'filter'), 'drop-shadow(0 0 6px rgba(98, 160, 255, .85))');
 });
 
+test('D7, D15: a streak of 99,999 ends clear of its flame, and every chip still holds 99,999', () => {
+  // 99,999 in Unbounded 700 at 22px, figures of one width, -.02em: 89.8px (measured from the kit's font file).
+  // A chip holds it in its width less 2 x 14px; the streak (the fourth chip) also keeps 22px for its flame
+  // (12 + 20 from the right, less the padding, plus 4px of air).
+  const NUMBER = 89.8;
+  /** Each track's width: `minmax(<min>, <n>fr)` tracks, sized as a grid sizes them for `content` pixels. */
+  function tracks(value, content, gap = 12) {
+    const plain = value.replace(/repeat\((\d+), (minmax\([^()]*\))\)/g, (m, n, t) => `${t} `.repeat(n));
+    const list = [...plain.matchAll(/minmax\((0|\d+px), ([\d.]+)fr\)/g)]
+      .map((m) => ({ min: Number.parseFloat(m[1]), fr: Number(m[2]), fixed: false }));
+    const free = content - gap * (list.length - 1);
+    for (let changed = true; changed;) {
+      changed = false;
+      const flex = list.filter((t) => !t.fixed);
+      const unit = (free - list.filter((t) => t.fixed).reduce((a, t) => a + t.min, 0))
+        / flex.reduce((a, t) => a + t.fr, 0);
+      for (const t of flex) if (t.min > t.fr * unit) changed = t.fixed = true;
+      if (!changed) for (const t of flex) t.size = t.fr * unit;
+    }
+    return list.map((t) => (t.fixed ? t.min : t.size));
+  }
+  const room = (width, streak) => width - 28 - (streak ? 22 : 0);
+  const at = (w) => (within) => within.length === 1 && within[0] === w;
+  const five = get('.fp-stats', 'grid-template-columns', at('@media(min-width:1200px)'));
+  assert.equal(columns(five), 5);
+  // five in a row at 1200 by 900: 677px inside the tile (equal chips there were 125.8px), 701 from 1224
+  for (const content of [677, 701, 900]) {
+    const widths = tracks(five, content);
+    assert.equal(Math.round(widths.reduce((a, b) => a + b, 0) + 48), content);
+    widths.forEach((w, i) => assert.ok(room(w, i === 3) >= NUMBER, `chip ${i + 1}: ${w} of ${content}`));
+  }
+  assert.deepEqual(tracks(five, 900).map(Math.round), [170, 170, 170, 170, 170], 'equal once there is room');
+  // two columns under 1024 (the streak in the second): 320 wide is 288px inside the sheet, 273 with a scroll bar
+  const two = get('.fp-stats', 'grid-template-columns');
+  assert.equal(columns(two), 2);
+  for (const content of [273, 288, 328, 687]) {
+    const [first, second] = tracks(two, content);
+    assert.ok(room(first, false) >= NUMBER && room(second, true) >= NUMBER, `${first}, ${second} of ${content}`);
+  }
+  assert.deepEqual(tracks(two, 328), [158, 158], 'equal once there is room');
+});
+
 test('D8: a name cut with an ellipsis, the bar\'s gradient, the runner-up at .6', () => {
   assert.equal(get('.fp-agent-name', 'text-overflow'), 'ellipsis');
   assert.equal(get('.fp-agent-name', 'white-space'), 'nowrap');
