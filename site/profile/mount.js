@@ -9,6 +9,8 @@ const BASE = 'https://app.joinhans.io';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const NAME = /^[a-z0-9_]{3,20}$/;
 const LISTENS = ['click', 'keydown', 'cancel', 'pointermove', 'pointerout'];
+// A page hook can call open() before the first dialog exists for shownElsewhere() to find.
+const openingProfiles = new WeakMap();
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -298,12 +300,18 @@ export function mountProfile(options, env) {
     if (step.load && !destroyed) startLoad(step.load);
   }
 
-  return {
-    open(given) {
-      if (!isRecord(given) || typeof given.name !== 'string' || !isPlace(given.card) || !isPlace(given.trigger)) {
-        throw new TypeError('Invalid type for the request');
-      }
-      if (destroyed || flow.phase !== 'closed' || !NAME.test(given.name) || shownElsewhere()) return false;
+  function releaseOpening() {
+    if (openingProfiles.get(document) === open) openingProfiles.delete(document);
+  }
+
+  function open(given) {
+    if (!isRecord(given) || typeof given.name !== 'string' || !isPlace(given.card) || !isPlace(given.trigger)) {
+      throw new TypeError('Invalid type for the request');
+    }
+    if (destroyed || flow.phase !== 'closed' || !NAME.test(given.name)
+      || openingProfiles.has(document) || shownElsewhere()) return false;
+    openingProfiles.set(document, open);
+    try {
       let card;
       try {
         card = member(given.name);
@@ -312,17 +320,25 @@ export function mountProfile(options, env) {
       } catch {
         return false;
       }
+      if (destroyed) return false;
       const focused = document.activeElement === document.body ? null : document.activeElement;
       request = { member: card, card: given.card ?? null, trigger: given.trigger ?? null, focused };
       feed({ type: 'open', name: given.name, motion: !reduced() });
-      return true;
-    },
+      return !destroyed;
+    } finally {
+      releaseOpening();
+    }
+  }
+
+  return {
+    open,
     close() {
       if (!destroyed) feed({ type: 'close', motion: !reduced() });
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      releaseOpening();
       paintShut();
       flow = startFlow();
     },

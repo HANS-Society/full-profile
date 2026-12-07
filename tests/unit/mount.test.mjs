@@ -288,6 +288,52 @@ test('N3, N4, N9, N12: two mounts on a page show one profile at a time; the page
   assert.deepEqual([shown(), overflow()], [0, 'auto']);
 });
 
+test('N3, N9: member and ask cannot open a second profile on the same page', () => {
+  const p = page();
+  const otherPage = page();
+  const second = mountProfile(p.options, p.env);
+  const independent = mountProfile(otherPage.options, otherPage.env);
+  const nested = [];
+  const first = mountProfile({
+    ...p.options,
+    member(name) {
+      nested.push(second.open({ name: 'mira' }));
+      return p.options.member(name);
+    },
+    ask() {
+      nested.push(second.open({ name: 'zed' }), independent.open({ name: 'mira' }));
+      return null;
+    },
+  }, p.env);
+  const style = p.document.body.style;
+  style.setProperty('overflow', 'auto');
+  assert.equal(first.open({ name: 'ada' }), true);
+  assert.deepEqual(nested, [false, false, true]);
+  assert.deepEqual(p.loads.map(load => load.args), [['ada']]);
+  second.destroy();
+  assert.equal(style.getPropertyValue('overflow'), 'hidden');
+  first.destroy();
+  assert.equal(style.getPropertyValue('overflow'), 'auto');
+  independent.destroy();
+});
+
+test('N3, N12: invalid lookups and destruction during lookup release the page', () => {
+  const p = page();
+  const next = mountProfile(p.options, p.env);
+  const invalid = mountProfile({ ...p.options, member: () => { throw new Error('unavailable'); } }, p.env);
+  assert.equal(invalid.open({ name: 'ada' }), false);
+  const first = mountProfile({ ...p.options, member(name) {
+    first.destroy();
+    next.open({ name: 'mira' });
+    return p.options.member(name);
+  } }, p.env);
+  assert.equal(first.open({ name: 'ada' }), false);
+  assert.equal(p.dialog().getAttribute('aria-label'), 'Full profile of @mira');
+  assert.deepEqual(p.loads.map(load => load.args), [['mira']]);
+  next.destroy();
+  assert.equal(p.document.body.style.getPropertyValue('overflow'), '');
+});
+
 test('M10, N9: the close measures the resting passport again once the grow is over, not during it', () => {
   const run = (beforeClose) => {
     const env = makeStage({ view: { width: 1440, height: 800 },
